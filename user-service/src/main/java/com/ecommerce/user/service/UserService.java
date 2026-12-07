@@ -1,6 +1,8 @@
 package com.ecommerce.user.service;
 
 import com.ecommerce.user.dto.UserResponseService;
+import com.ecommerce.user.exceptions.UsernameAlreadyExistsException;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -22,6 +24,12 @@ public class UserService implements UserDetailsService {
     }
 
     public UserResponseService register(UserRequestService request){
+        if(repo.findByUsername(request.username()) != null){
+            throw new UsernameAlreadyExistsException(
+                "Username already exists"
+            );
+        }
+
         User user = new User();
         user.setUsername(request.username());
         user.setPassword(encoder.encode(request.password()));
